@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ujian Online IPA Kelas VIII</title>
+<style>
+:root{--navy:#153b68;--blue:#2379c9;--bg:#f3f6fa;--line:#dce4ee;--green:#16834b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial, sans-serif;color:#172334}
+.wrap{max-width:760px;margin:auto;padding:16px}.hero{background:var(--navy);color:white;padding:22px;border-radius:16px;margin-bottom:16px}
+.hero h1{font-size:23px;margin:0 0 7px}.hero p{margin:0;color:#d5e7ff;font-size:13px}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:14px;box-shadow:0 3px 12px #152b4410}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.muted{color:#66768a;font-size:13px}.progress{height:8px;background:#e7edf4;border-radius:10px;overflow:hidden;margin:12px 0 18px}.bar{height:100%;width:0;background:var(--blue);transition:.2s}
+.question{font-size:18px;line-height:1.5;font-weight:700;margin:16px 0}
+.option{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);padding:13px;border-radius:11px;margin:9px 0;cursor:pointer;line-height:1.4}
+.option:has(input:checked){border-color:var(--blue);background:#eef6ff}.option input{margin-top:3px;accent-color:var(--blue)}
+button{border:0;border-radius:10px;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer;background:var(--blue);color:white}
+button:disabled{opacity:.4;cursor:not-allowed}.secondary{background:#e9eef5;color:#26374b}.finish{background:var(--green)}
+.numbers{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin-top:12px}.num{padding:10px 0;background:white;color:#34465c;border:1px solid var(--line);border-radius:8px}.num.done{background:#e5f5eb;border-color:#8acba2;color:#116438}.num.current{outline:2px solid var(--blue)}
+.hidden{display:none}.result{text-align:center;padding:20px}.score{font-size:44px;font-weight:800;color:var(--green);margin:12px}
+@media(max-width:420px){.wrap{padding:10px}.panel{padding:14px}.numbers{grid-template-columns:repeat(5,1fr)}.question{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero"><h1>UJIAN ONLINE IPA</h1><p>ASESMEN / LATIHAN UJIAN • KELAS VIII SMP</p></header>
+<section class="panel" id="intro">
+<h2>Petunjuk Ujian</h2>
+<ul><li>Jumlah soal: 40 pilihan ganda.</li><li>Pilih satu jawaban A, B, C, atau D.</li><li>Jawaban dapat diubah sebelum ujian dikumpulkan.</li><li>Nilai dihitung otomatis setelah selesai.</li></ul>
+<label>Nama peserta (opsional)<br><input id="student" type="text" placeholder="Masukkan nama" style="width:100%;padding:12px;margin-top:7px;border:1px solid #ccd6e2;border-radius:9px"></label>
+<p class="muted">Waktu latihan: 60 menit. Timer dimulai saat menekan Mulai Ujian.</p>
+<button onclick="startExam()">Mulai Ujian</button>
+</section>
+<main id="exam" class="hidden">
+<section class="panel">
+<div class="row"><strong id="counter">Soal 1 dari 40</strong><strong id="timer">60:00</strong></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="muted" id="answered">0 dari 40 terjawab</div>
+<div class="question" id="question"></div>
+<div id="options"></div>
+<div class="row" style="margin-top:18px"><button class="secondary" id="prev" onclick="move(-1)">Sebelumnya</button><button id="next" onclick="move(1)">Berikutnya</button></div>
+</section>
+<section class="panel"><strong>Daftar nomor soal</strong><div class="numbers" id="numbers"></div></section>
+<section class="panel row"><span class="muted">Pastikan jawaban sudah diperiksa.</span><button class="finish" onclick="confirmFinish()">Selesaikan Ujian</button></section>
+</main>
+<section id="result" class="panel hidden result">
+<h2>Ujian Selesai</h2><p id="studentResult"></p><div class="score" id="score"></div><p id="details"></p>
+<button onclick="review()">Lihat Pembahasan Jawaban</button> <button class="secondary" onclick="location.reload()">Ulangi Ujian</button>
+</section>
+<section id="review" class="panel hidden"><h2>Hasil dan Kunci Jawaban</h2><div id="reviewList"></div></section>
+<p class="muted" style="text-align:center">Website latihan pribadi, bukan situs resmi sekolah.</p>
+</div>
+<script>
+const data = [
+["Unit terkecil penyusun makhluk hidup adalah ...",["Jaringan","Sel","Organ","Sistem organ"],1],
+["Urutan organisasi kehidupan dari yang paling sederhana adalah ...",["Sel–jaringan–organ–sistem organ–organisme","Organ–sel–jaringan–organisme","Jaringan–sel–organ–organisme","Sel–organ–organisme–jaringan"],0],
+["Bagian sel yang mengatur seluruh kegiatan sel adalah ...",["Membran sel","Sitoplasma","Inti sel","Dinding sel"],2],
+["Organel yang berfungsi sebagai tempat menghasilkan energi adalah ...",["Ribosom","Mitokondria","Vakuola","Kloroplas"],1],
+["Bagian sel tumbuhan yang tidak dimiliki sel hewan adalah ...",["Membran sel","Sitoplasma","Inti sel","Dinding sel"],3],
+["Organel tempat berlangsungnya fotosintesis adalah ...",["Kloroplas","Mitokondria","Ribosom","Lisosom"],0],
+["Jaringan yang berfungsi mengangkut air pada tumbuhan adalah ...",["Floem","Epidermis","Xilem","Parenkim"],2],
+["Organ utama sistem pencernaan manusia adalah ...",["Jantung","Lambung","Paru-paru","Ginjal"],1],
+["Pencernaan karbohidrat dimulai di ...",["Mulut","Lambung","Usus besar","Kerongkongan"],0],
+["Enzim pada air liur yang membantu mencerna amilum adalah ...",["Pepsin","Tripsin","Lipase","Ptialin"],3],
+["Penyerapan sari-sari makanan paling banyak terjadi di ...",["Lambung","Usus halus","Usus besar","Kerongkongan"],1],
+["Zat makanan yang menjadi sumber energi utama adalah ...",["Vitamin","Mineral","Karbohidrat","Air"],2],
+["Protein berfungsi terutama untuk ...",["Membangun dan memperbaiki jaringan","Mengatur suhu saja","Melarutkan lemak","Menghasilkan oksigen"],0],
+["Kekurangan vitamin C dapat menyebabkan ...",["Rabun senja","Rakitis","Anemia","Sariawan"],3],
+["Salah satu cara menjaga kesehatan sistem pencernaan adalah ...",["Jarang minum","Makan makanan berserat","Tidak sarapan","Makan berlebihan"],1],
+["Zat adiktif berbahaya karena dapat menyebabkan ...",["Tubuh selalu sehat","Pertumbuhan semakin cepat","Ketergantungan","Kekebalan tubuh meningkat"],2],
+["Organ yang memompa darah ke seluruh tubuh adalah ...",["Jantung","Paru-paru","Hati","Ginjal"],0],
+["Sel darah merah berfungsi untuk ...",["Membekukan darah","Melawan kuman","Mengangkut oksigen","Menghasilkan hormon"],2],
+["Bagian darah yang berperan dalam pembekuan darah adalah ...",["Plasma","Trombosit","Eritrosit","Leukosit"],1],
+["Pembuluh darah yang membawa darah keluar dari jantung disebut ...",["Vena","Kapiler","Limfa","Arteri"],3],
+["Peredaran darah manusia disebut peredaran darah ganda karena ...",["Darah hanya sekali melewati jantung","Darah melewati jantung dua kali dalam satu siklus","Darah tidak mengandung oksigen","Jantung memiliki dua ruang"],1],
+["Organ utama dalam sistem ekskresi yang menyaring darah adalah ...",["Ginjal","Lambung","Usus halus","Jantung"],0],
+["Zat sisa metabolisme yang dikeluarkan melalui paru-paru adalah ...",["Urea","Garam","Karbon dioksida dan uap air","Glukosa"],2],
+["Kulit mengeluarkan zat sisa berupa ...",["Empedu","Urine","Air liur","Keringat"],3],
+["Urine terbentuk di dalam ...",["Hati","Ginjal","Jantung","Paru-paru"],1],
+["Tempat pertukaran oksigen dan karbon dioksida di paru-paru adalah ...",["Trakea","Bronkus","Alveolus","Laring"],2],
+["Organ yang menjadi tempat masuknya udara pertama kali adalah ...",["Hidung","Bronkiolus","Alveolus","Diafragma"],0],
+["Saat menarik napas, diafragma akan ...",["Melengkung ke atas","Tetap diam","Mengendur dan naik","Berkontraksi dan mendatar"],3],
+["Gas yang dibutuhkan tubuh dalam proses pernapasan adalah ...",["Nitrogen","Oksigen","Karbon dioksida","Hidrogen"],1],
+["Gangguan pernapasan yang ditandai penyempitan saluran pernapasan adalah ...",["Asma","Anemia","Diabetes","Gastritis"],0],
+["Usaha dalam fisika terjadi apabila ...",["Benda diam tanpa gaya","Gaya diberikan tanpa perpindahan","Gaya menyebabkan perpindahan benda","Benda hanya berubah warna"],2],
+["Rumus usaha dalam fisika adalah ...",["W = m × g","W = F × s","W = v × t","W = m × v"],1],
+["Satuan usaha dalam SI adalah ...",["Newton","Watt","Meter","Joule"],3],
+["Daya merupakan ...",["Kecepatan melakukan usaha","Jumlah massa benda","Gaya gravitasi","Jarak yang ditempuh"],0],
+["Energi potensial gravitasi dipengaruhi oleh ...",["Warna dan bentuk","Suhu dan waktu","Massa, gravitasi, dan ketinggian","Bunyi dan cahaya"],2],
+["Energi yang dimiliki benda karena gerakannya disebut ...",["Energi kimia","Energi kinetik","Energi listrik","Energi potensial"],1],
+["Contoh energi potensial adalah ...",["Bola menggelinding","Mobil melaju","Kipas berputar","Buah berada di atas pohon"],3],
+["Alat sederhana yang menggunakan prinsip tuas adalah ...",["Gunting","Lampu","Baterai","Termometer"],0],
+["Katrol tetap berfungsi untuk ...",["Menghilangkan gaya gravitasi","Mengubah arah gaya","Menambah massa benda","Mengubah energi menjadi panas"],1],
+["Papan yang digunakan untuk menaikkan barang ke tempat lebih tinggi merupakan contoh ...",["Katrol","Roda berporos","Bidang miring","Tuas jenis ketiga"],2]
+];
+let current=0,answers={},remaining=3600,tick=null,finished=false;
+const letters=["A","B","C","D"];
+function startExam(){document.getElementById('intro').classList.add('hidden');document.getElementById('exam').classList.remove('hidden');render();tick=setInterval(()=>{remaining--;document.getElementById('timer').textContent=formatTime();if(remaining<=0){clearInterval(tick);finishExam()}},1000)}
+function formatTime(){return String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0')}
+function render(){
+ const q=data[current];document.getElementById('counter').textContent=`Soal ${current+1} dari ${data.length}`;
+ document.getElementById('question').textContent=q[0];
+ document.getElementById('options').innerHTML=q[1].map((v,i)=>`<label class="option"><input type="radio" name="answer" value="${i}" ${answers[current]===i?'checked':''} onchange="choose(${i})"><span><b>${letters[i]}.</b> ${v}</span></label>`).join('');
+ document.getElementById('prev').disabled=current===0;document.getElementById('next').textContent=current===data.length-1?'Kembali ke nomor 1':'Berikutnya';
+ document.getElementById('answered').textContent=Object.keys(answers).length+' dari 40 terjawab';
+ document.getElementById('bar').style.width=(Object.keys(answers).length/40*100)+'%';
+ document.getElementById('numbers').innerHTML=data.map((q,i)=>`<button class="num ${answers[i]!==undefined?'done':''} ${i===current?'current':''}" onclick="go(${i})">${i+1}</button>`).join('');
+}
+function choose(v){answers[current]=v;render()}
+function move(d){if(current===39&&d===1){current=0}else current=Math.max(0,Math.min(39,current+d));render()}
+function go(i){current=i;render()}
+function confirmFinish(){let blank=40-Object.keys(answers).length;if(confirm(`Kumpulkan ujian? ${blank} soal belum dijawab.`))finishExam()}
+function finishExam(){if(finished)return;finished=true;if(tick)clearInterval(tick);let correct=data.filter((q,i)=>answers[i]===q[2]).length;document.getElementById('exam').classList.add('hidden');document.getElementById('result').classList.remove('hidden');document.getElementById('studentResult').textContent='Peserta: '+(document.getElementById('student').value.trim()||'Tanpa nama');document.getElementById('score').textContent=(correct*2.5).toFixed(1)+'/100';document.getElementById('details').textContent=`${correct} benar • ${40-correct} salah atau kosong • Waktu tersisa ${formatTime()}`}
+function review(){document.getElementById('review').classList.remove('hidden');document.getElementById('reviewList').innerHTML=data.map((q,i)=>{let ok=answers[i]===q[2];return `<div style="padding:12px 0;border-bottom:1px solid #dce4ee"><b>${i+1}. ${q[0]}</b><p>Jawaban kamu: ${answers[i]===undefined?'Belum dijawab':letters[answers[i]]+'. '+q[1][answers[i]]}</p><p style="color:#16834b">Kunci: ${letters[q[2]]}. ${q[1][q[2]]} ${ok?'✓':''}</p></div>`}).join('');document.getElementById('review').scrollIntoView({behavior:'smooth'})}
+</script>
+</body>
+</html>
